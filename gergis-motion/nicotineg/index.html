@@ -44,6 +44,7 @@ input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius
 .stat span{font-size:13px;opacity:.85}
 .sos{background:var(--sun);color:#fff;font-size:18px;min-height:56px;padding:0 26px;box-shadow:0 8px 24px rgba(255,107,61,.4)}
 .sos:hover{background:#ff5a26}
+.sndb{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);margin:8px 0 0 8px}
 .ringbox{position:relative;aspect-ratio:1;max-width:420px;width:100%;margin:auto}
 .ringbox svg{width:100%;height:100%}
 .ringtxt{position:absolute;inset:18%;display:grid;place-content:center;text-align:center}
@@ -63,7 +64,7 @@ input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius
     <div class="stat"><b id="sMoney">0</b><span>money kept</span></div>
     <div class="stat"><b id="sStreak">0</b><span>no-puff check-ins</span></div>
    </div>
-   <button class="sos" id="sosBtn">I have a craving: help me now</button>
+   <button class="sos" id="sosBtn">I have a craving: help me now</button><button class="sndb" id="sndBtn" aria-pressed="true">Sound: on</button>
    <p class="lite small" id="sync" style="margin:10px 0 0;font-weight:600">Connecting to shared data...</p>
    <p class="lite small" style="margin-top:6px">A craving is a wave. Most fade within 15 to 20 minutes, often sooner, even if you do nothing.</p>
   </div>
@@ -306,7 +307,7 @@ function renderChecks(){
  let h='';for(let i=29;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const k=dayStr(dt);h+=`<i class="${S.checks.includes(k)?'y':''} ${i===0?'t':''}" title="${k}"></i>`}
  $('dots').innerHTML=h;
 }
-$('checkBtn').onclick=()=>{const k=dayStr(new Date());if(!S.checks.includes(k))S.checks.push(k);save();renderChecks();tick()};
+$('checkBtn').onclick=()=>{snd.say(GOOD);const k=dayStr(new Date());if(!S.checks.includes(k))S.checks.push(k);save();renderChecks();tick()};
 
 $('reasons').value=S.reasons;$('reasons').oninput=e=>{S.reasons=e.target.value;save()};
 
@@ -343,26 +344,41 @@ $('rNo').onclick=()=>{$('resetBox').style.display='none'};
 const nowLocal=()=>{const d=new Date();return dayStr(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const renderAll=()=>{const a=document.activeElement;F.forEach(([id,k])=>{if(a!==$(id))$(id).value=S[k]});if(a!==$('reasons'))$('reasons').value=S.reasons;tick();renderTL();renderWD();renderChecks();if(!$('ifs').contains(a))renderIfs();renderLog()};
 const refresh=()=>{renderAll();save();$('resetBox').style.display='none'};
-$('rNow').onclick=()=>{S.quit=nowLocal();S.checks=[];refresh()};
-$('rAll').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S={...DEF,quit:nowLocal(),checks:[],log:[],ifs:DEF.ifs.map(r=>[...r])};refresh()};
+$('rNow').onclick=()=>{snd.say(BACK);S.quit=nowLocal();S.checks=[];refresh()};
+$('rAll').onclick=()=>{snd.say(BACK);try{localStorage.removeItem(KEY)}catch(e){}S={...DEF,quit:nowLocal(),checks:[],log:[],ifs:DEF.ifs.map(r=>[...r])};refresh()};
+
+const snd=(()=>{let ac=null,on=true,cur=null;try{on=localStorage.getItem('quitSound')!=='off'}catch(e){}
+ const ctx=()=>{if(!on)return null;try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}};
+ const say=t=>{if(!on||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;u.pitch=1;const v=speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
+ const breath=(inhale,d)=>{const a=ctx();if(!a)return;api.stop();const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;
+  const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;src.buffer=b;f.type='bandpass';f.Q.value=.7;
+  f.frequency.setValueAtTime(inhale?500:900,t);f.frequency.linearRampToValueAtTime(inhale?1100:400,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(inhale?.35:.3,t+d*(inhale?.6:.25));g.gain.linearRampToValueAtTime(0,t+d);
+  src.connect(f).connect(g).connect(a.destination);src.start(t);src.stop(t+d);cur=src};
+ const api={say,breath,stop(){if(cur){try{cur.stop()}catch(e){}cur=null}},get on(){return on},
+  toggle(){on=!on;try{localStorage.setItem('quitSound',on?'on':'off')}catch(e){}if(!on){api.stop();try{speechSynthesis.cancel()}catch(e){}}return on}};
+ return api})();
+const sndLbl=()=>{$('sndBtn').textContent=snd.on?'Sound: on':'Sound: off';$('sndBtn').setAttribute('aria-pressed',String(snd.on))};
+$('sndBtn').onclick=()=>{snd.toggle();sndLbl()};sndLbl();
+const GOOD='Good boy.',BACK='Gergis, get back up. You are not done.';
 
 let tLeft=300,tInt=null,bInt=null,inhale=true;
 function openOv(){
- $('ov').classList.add('on');document.body.style.overflow='hidden';tLeft=300;$('slipMsg').style.display='none';
+ snd.say('Stay strong daddy, I love you.');$('ov').classList.add('on');document.body.style.overflow='hidden';tLeft=300;$('slipMsg').style.display='none';
  const rs=S.reasons.split('\n').map(x=>x.trim()).filter(Boolean);
  $('ovReasons').innerHTML=rs.length?'<b>Remember why:</b><ul style="margin:6px 0 0;padding-left:20px">'+rs.map(r=>`<li>${esc(r)}</li>`).join('')+'</ul>':'<b>Tip:</b> add your reasons on the main page. They will show here.';
  const up=()=>{$('timer').textContent=Math.floor(tLeft/60)+':'+String(tLeft%60).padStart(2,'0');if(tLeft>0)tLeft--;else $('timer').textContent='Done. Check how you feel.'};
  up();clearInterval(tInt);tInt=setInterval(up,1000);
- const b=()=>{$('breath').style.transitionDuration=inhale?'4s':'6s';$('breath').style.transform=inhale?'scale(1)':'scale(.6)';$('bTxt').textContent=inhale?'Breathe in':'Breathe out';clearTimeout(bInt);bInt=setTimeout(()=>{inhale=!inhale;b()},inhale?4000:6000)};
+ const b=()=>{snd.breath(inhale,inhale?4:6);$('breath').style.transitionDuration=inhale?'4s':'6s';$('breath').style.transform=inhale?'scale(1)':'scale(.6)';$('bTxt').textContent=inhale?'Breathe in':'Breathe out';clearTimeout(bInt);bInt=setTimeout(()=>{inhale=!inhale;b()},inhale?4000:6000)};
  inhale=true;b();$('closeOv').focus();
 }
-function closeOv(){$('ov').classList.remove('on');document.body.style.overflow='';clearInterval(tInt);clearTimeout(bInt);$('sosBtn').focus()}
+function closeOv(){snd.stop();$('ov').classList.remove('on');document.body.style.overflow='';clearInterval(tInt);clearTimeout(bInt);$('sosBtn').focus()}
 function logIt(w){S.log.push({t:Date.now(),s:+$('str').value,g:$('trigSel').value,w});save();renderLog()}
 $('sosBtn').onclick=openOv;$('closeOv').onclick=closeOv;
 $('str').oninput=e=>$('strV').textContent=e.target.value;
-$('passed').onclick=()=>{logIt(true);closeOv()};
+$('passed').onclick=()=>{snd.say(GOOD);logIt(true);closeOv()};
 $('more').onclick=()=>{tLeft+=300};
-$('slip').onclick=()=>{logIt(false);$('slipMsg').style.display='block'};
+$('slip').onclick=()=>{snd.say(BACK);logIt(false);$('slipMsg').style.display='block'};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))closeOv()});
 
 tick();renderTL();renderWD();renderChecks();renderIfs();renderLog();
