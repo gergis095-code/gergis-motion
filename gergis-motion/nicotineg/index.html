@@ -307,7 +307,7 @@ function renderChecks(){
  let h='';for(let i=29;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const k=dayStr(dt);h+=`<i class="${S.checks.includes(k)?'y':''} ${i===0?'t':''}" title="${k}"></i>`}
  $('dots').innerHTML=h;
 }
-$('checkBtn').onclick=()=>{snd.say(GOOD);const k=dayStr(new Date());if(!S.checks.includes(k))S.checks.push(k);save();renderChecks();tick()};
+$('checkBtn').onclick=()=>{snd.say('That\'s my strong baaaby!');const k=dayStr(new Date());if(!S.checks.includes(k))S.checks.push(k);save();renderChecks();tick()};
 
 $('reasons').value=S.reasons;$('reasons').oninput=e=>{S.reasons=e.target.value;save()};
 
@@ -364,7 +364,7 @@ const GOOD='Good boy.',BACK='Gergis, get back up. You are not done.';
 
 let tLeft=300,tInt=null,bInt=null,inhale=true;
 function openOv(){
- snd.say('Stay strong daddy, I love you.');$('ov').classList.add('on');document.body.style.overflow='hidden';tLeft=300;$('slipMsg').style.display='none';
+ snd.say('Daddy, daddy, you can do it! Daddy, daddy, you can do it! Daddy, daddy, you can do it!');$('ov').classList.add('on');document.body.style.overflow='hidden';tLeft=300;$('slipMsg').style.display='none';
  const rs=S.reasons.split('\n').map(x=>x.trim()).filter(Boolean);
  $('ovReasons').innerHTML=rs.length?'<b>Remember why:</b><ul style="margin:6px 0 0;padding-left:20px">'+rs.map(r=>`<li>${esc(r)}</li>`).join('')+'</ul>':'<b>Tip:</b> add your reasons on the main page. They will show here.';
  const up=()=>{$('timer').textContent=Math.floor(tLeft/60)+':'+String(tLeft%60).padStart(2,'0');if(tLeft>0)tLeft--;else $('timer').textContent='Done. Check how you feel.'};
@@ -376,9 +376,9 @@ function closeOv(){snd.stop();$('ov').classList.remove('on');document.body.style
 function logIt(w){S.log.push({t:Date.now(),s:+$('str').value,g:$('trigSel').value,w});save();renderLog()}
 $('sosBtn').onclick=openOv;$('closeOv').onclick=closeOv;
 $('str').oninput=e=>$('strV').textContent=e.target.value;
-$('passed').onclick=()=>{snd.say(GOOD);logIt(true);closeOv()};
+$('passed').onclick=()=>{snd.say('That\'s gorgeous, my goody goody boooy!');logIt(true);closeOv()};
 $('more').onclick=()=>{tLeft+=300};
-$('slip').onclick=()=>{snd.say(BACK);logIt(false);$('slipMsg').style.display='block'};
+$('slip').onclick=()=>{snd.say('Kiss my ass.');logIt(false);$('slipMsg').style.display='block'};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))closeOv()});
 
 tick();renderTL();renderWD();renderChecks();renderIfs();renderLog();
