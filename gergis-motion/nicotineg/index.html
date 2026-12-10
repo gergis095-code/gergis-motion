@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clear air: quit nicotine</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm coach, plain student-level words, short lines.
+   IDEA: a morning sky clearing after smoke; every hour adds clean air.
+   PICTURE: a big sunrise ring that fills toward the next body-healing milestone.
+   COLOUR and TYPE: deep sky blue field, white, sunrise coral accent; Sora + Inter.
+   LAYOUT: counter first, SOS button always close, then map, plan, log, science. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f9ff,#0b1020);--card:light-dark(#fff,#141b30);--ink:light-dark(#0e1733,#e9eeff);--mut:light-dark(#4d5878,#a7b1d1);--line:light-dark(#dde3f3,#26304d);--sky:light-dark(#0f3fa8,#0b2463);--sky2:light-dark(#1c5ae0,#1a3f9e);--sun:#ff6b3d;--sun2:#ffb347;--ok:light-dark(#0a7d55,#43d39e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:18px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mut{color:var(--mut)}.small{font-size:13px}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:12px;border:0;padding:0 18px;cursor:pointer;font-weight:600}
+:focus-visible{outline:3px solid var(--sun2);outline-offset:2px}
+input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px 12px;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 100%);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;gap:28px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}
+.hero h1{font-size:clamp(32px,4.6vw,52px)}
+.big{font:800 clamp(56px,9vw,104px)/1 Sora,sans-serif;letter-spacing:-.02em}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px}
+.stat b{display:block;font:700 clamp(20px,2.6vw,28px)/1.1 Sora,sans-serif;white-space:nowrap}
+.stat span{font-size:13px;opacity:.85}
+.sos{background:var(--sun);color:#fff;font-size:18px;min-height:56px;padding:0 26px;box-shadow:0 8px 24px rgba(255,107,61,.4)}
+.sos:hover{background:#ff5a26}
+.ringbox{position:relative;aspect-ratio:1;max-width:420px;width:100%;margin:auto}
+.ringbox svg{width:100%;height:100%}
+.ringtxt{position:absolute;inset:18%;display:grid;place-content:center;text-align:center}
+.ringtxt b{font:700 clamp(18px,2.4vw,24px)/1.15 Sora,sans-serif}
+.hero .lite{color:rgba(255,255,255,.85)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.ringbox{max-width:320px}}
+@media(max-width:420px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}}
+</style>
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <p class="lite" style="margin:0 0 6px">You are on</p>
+   <div class="big" id="days">Day 1</div>
+   <p class="lite" id="hms" style="margin:6px 0 0;font-size:18px"></p>
+   <div class="stats">
+    <div class="stat"><b id="sCig">0</b><span>cigarettes not smoked</span></div>
+    <div class="stat"><b id="sMoney">0</b><span>money kept</span></div>
+    <div class="stat"><b id="sStreak">0</b><span>no-puff check-ins</span></div>
+   </div>
+   <button class="sos" id="sosBtn">I have a craving: help me now</button>
+   <p class="lite small" id="sync" style="margin:10px 0 0;font-weight:600">Connecting to shared data...</p>
+   <p class="lite small" style="margin-top:6px">A craving is a wave. Most fade within 15 to 20 minutes, often sooner, even if you do nothing.</p>
+  </div>
+  <div class="ringbox">
+   <svg viewBox="0 0 200 200" aria-hidden="true">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff6b3d"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="100" cy="100" r="96" fill="url(#glow)"/>
+    <circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="14"/>
+    <circle id="arc" cx="100" cy="100" r="80" fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="502.65" stroke-dashoffset="502.65" style="transition:stroke-dashoffset 1s"/>
+   </svg>
+   <div class="ringtxt"><span class="small lite">Next body win</span><b id="nextName"></b><span class="small lite" id="nextLeft"></span></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.tl{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.tl li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.tl .t{font:700 15px Sora,sans-serif;white-space:nowrap}
+.tl .bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.tl .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sun2),var(--sun))}
+.tl .done{color:var(--ok);font-weight:700;font-size:14px;white-space:nowrap}
+@media(max-width:520px){.tl li{grid-template-columns:1fr}.tl .done{justify-self:start}}
+</style>
+<section class="band"><div class="wrap">
+ <h2>Your body is already healing</h2>
+ <p class="mut">These are the changes doctors see after the last cigarette. Each bar fills as time passes.</p>
+ <ol class="tl" id="tl"></ol>
+ <p class="small mut">Sources: World Health Organization and the NHS. Long-term risks depend on how long and how much someone smoked.</p>
+</div></section>
+
+<style>
+.wd{position:relative;margin-top:8px}
+.wd .fig{position:relative;height:220px}
+.wd svg{position:absolute;inset:0;width:100%;height:100%}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:14px}
+.phase{border-left:4px solid var(--line);padding:4px 12px}.phase.now{border-color:var(--sun)}
+</style>
+<section class="band" style="background:light-dark(#eef3ff,#10172b)"><div class="wrap">
+ <h2>Withdrawal: where you are now</h2>
+ <p class="mut" id="wdNote"></p>
+ <div class="phases" id="phases"></div>
+ <p class="small mut">Sources: NHS, WebMD, Drugs.com. Everyone is a bit different.</p>
+</div></section>
+
+<style>
+.chk{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.go{background:var(--ok);color:#fff}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.dots i{width:22px;height:22px;border-radius:6px;background:var(--line)}.dots i.y{background:var(--ok)}.dots i.t{outline:2px solid var(--sun)}
+</style>
+<section class="band"><div class="wrap grid">
+ <div class="card">
+  <h3>Daily promise: not one puff</h3>
+  <p class="mut">Research on quitting shows a single puff in the early weeks often leads back to full smoking. So the rule is simple: not even one.</p>
+  <div class="chk"><button class="go" id="checkBtn">I had zero puffs today</button><span id="checkMsg" class="mut"></span></div>
+  <div class="dots" id="dots" aria-label="Last 30 days"></div>
+  <p class="small mut">Green squares are days you checked in. Last 30 days.</p>
+ </div>
+ <div class="card">
+  <h3>My reasons</h3>
+  <p class="mut">Your own reasons work better than anyone else's. They show up in the craving SOS.</p>
+  <textarea id="reasons" rows="6" placeholder="One reason per line"></textarea>
+  <p class="small mut">Saved on this device as you type.</p>
+ </div>
+</div></section>
+
+<style>
+.ifrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 44px;gap:8px;align-items:center;margin-bottom:8px}
+.ifrow span{font-weight:600;font-size:14px}
+.x{background:transparent;color:var(--mut);padding:0;border:1px solid var(--line)}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+@media(max-width:600px){.ifrow{grid-template-columns:minmax(0,1fr) 44px}.ifrow input:nth-of-type(2){grid-column:1}}
+</style>
+<section class="band" style="background:light-dark(#eef3ff,#10172b)"><div class="wrap">
+ <h2>If-then plans for your triggers</h2>
+ <p class="mut">Writing "If this happens, then I will do that" makes people much more likely to follow through. Your brain gets the plan ready before the craving comes.</p>
+ <div class="card">
+  <div id="ifs"></div>
+  <button class="ghost" id="addIf">Add a plan</button>
+ </div>
+</div></section>
+
+<style>
+.log{width:100%;border-collapse:collapse;margin-top:12px}
+.log th,.log td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.log td.n{text-align:right}
+.hbar{display:grid;grid-template-columns:110px minmax(0,1fr) 30px;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.hbar div{height:12px;border-radius:9px;background:var(--line)}.hbar div i{display:block;height:100%;border-radius:9px;background:var(--sky2)}
+</style>
+<section class="band"><div class="wrap grid" style="align-items:start">
+ <div class="card">
+  <h3>Craving log</h3>
+  <p class="mut">Every time you use the SOS button, it gets saved here. Seeing your pattern helps you plan.</p>
+  <div id="logEmpty" class="mut">No cravings logged yet. Tap the orange button when one comes.</div>
+  <table class="log stack" id="logT"><thead><tr><th>When</th><th>Strength</th><th>Trigger</th><th>Result</th></tr></thead><tbody></tbody></table>
+ </div>
+ <div class="card">
+  <h3>Your top triggers</h3>
+  <div id="trig" class="mut">Shows up after a few logs.</div>
+  <p id="winRate" style="margin-top:14px;font-weight:600"></p>
+ </div>
+</div></section>
+
+<style>
+.sci{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.sci .card p{margin:.3em 0 0}
+.sci a{color:var(--sky2)}
+</style>
+<section class="band" style="background:light-dark(#eef3ff,#10172b)"><div class="wrap">
+ <h2>What the science says</h2>
+ <div class="sci" id="sci"></div>
+</div></section>
+
+<style>
+.set{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.set label{font-size:14px;font-weight:600;display:grid;gap:4px}
+</style>
+<section class="band"><div class="wrap">
+ <div class="card">
+  <h3>My numbers</h3>
+  <div class="set">
+   <label>Quit date and time<input type="datetime-local" id="qDate"></label>
+   <label>Cigarettes per day before<input type="number" id="qDay" min="1"></label>
+   <label>Cigarettes per pack<input type="number" id="qPack" min="1"></label>
+   <label>Price of one pack<input type="number" id="qPrice" min="0" step="0.5"></label>
+   <label>Currency<input id="qCur" maxlength="6"></label>
+  </div>
+  <p class="small mut" style="margin-top:10px">Pack price starts as a sample. Change it to what you really paid. Everything saves in this browser on this device.</p>
+  <div class="row" style="margin-top:14px"><button class="ghost" id="resetBtn" style="color:#c62828;border-color:#c62828">Reset</button></div>
+  <div id="resetBox" class="card" style="display:none;margin-top:12px;border-color:#c62828">
+   <p style="margin-top:0"><b>What do you want to reset?</b></p>
+   <div class="row"><button class="go" id="rNow">Restart my counter from now</button><button style="background:#c62828;color:#fff" id="rAll">Erase everything</button><button class="ghost" id="rNo">Cancel</button></div>
+   <p class="small mut">Restart keeps your reasons, plans and log. Erase everything clears all of it. This cannot be undone.</p>
+  </div>
+ </div>
+ <p class="small mut" style="margin-top:24px">This page gives general information, not medical advice. If you feel very low, very anxious or unwell while quitting, talk to a doctor.</p>
+</div></section>
+
+<style>
+.ov{position:fixed;inset:0;background:linear-gradient(180deg,#0b2463,#0f3fa8);color:#fff;z-index:50;display:none;overflow:auto}
+.ov.on{display:block}
+.ovin{max-width:760px;margin:0 auto;padding:max(20px,4vh) 18px 40px;display:grid;gap:18px}
+.breath{width:min(60vw,240px);aspect-ratio:1;margin:8px auto;border-radius:50%;background:radial-gradient(circle,#ffd27a,#ff6b3d);display:grid;place-content:center;transform:scale(.6);transition:transform 4s ease-in-out;box-shadow:0 0 60px rgba(255,179,71,.5)}
+.breath b{font:700 22px Sora,sans-serif;color:#3a1400}
+.timer{font:800 48px/1 Sora,sans-serif;text-align:center}
+.ds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.ds div{background:rgba(255,255,255,.1);border-radius:12px;padding:10px;font-size:14px}
+.ds b{display:block;font-family:Sora,sans-serif}
+.ov label{font-size:14px;display:grid;gap:4px}
+.ov input[type=range]{padding:0;border:0;background:transparent}
+.ov select{background:#fff;color:#0e1733}
+.rs{background:rgba(255,255,255,.1);border-radius:12px;padding:12px 14px}
+.wht{background:#fff;color:#0f3fa8}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Craving help">
+ <div class="ovin">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Ride the wave</h2><button class="ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" id="closeOv">Close</button></div>
+  <p style="margin:0">Breathe with the circle. In for 4, out for 6. A long slow breath out calms your body. Do not fight the craving, just watch it.</p>
+  <div class="breath" id="breath"><b id="bTxt">Breathe in</b></div>
+  <div class="timer" id="timer">5:00</div>
+  <div class="ds">
+   <div><b>Delay</b>Tell yourself: not now, wait 5 minutes.</div>
+   <div><b>Drink water</b>Slow sips. Cold water helps.</div>
+   <div><b>Do something</b>Walk, push-ups, text a friend.</div>
+   <div><b>Deep breathe</b>Follow the circle above.</div>
+  </div>
+  <div class="rs" id="ovReasons"></div>
+  <label>How strong is it? <span id="strV">6</span>/10<input type="range" min="1" max="10" value="6" id="str"></label>
+  <label>What started it?<select id="trigSel"><option>Stress</option><option>After eating</option><option>Coffee or tea</option><option>Bored</option><option>Friends smoking</option><option>In the car</option><option>Studying</option><option>Waking up</option><option>Other</option></select></label>
+  <div class="row"><button class="go" id="passed">It passed. I won</button><button class="wht" id="more">Add 5 more minutes</button><button class="ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" id="slip">I slipped</button></div>
+  <p class="small" id="slipMsg" style="display:none">A slip is not failure. Do not buy more and do not keep going. Write what triggered it, add an if-then plan for it, and start again now. Most people who quit for good had slips before.</p>
+ </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='quitNic.v1';
+const DEF={quit:'2026-12-02T00:00',perDay:30,perPack:20,price:100,cur:'EGP',reasons:'',checks:[],log:[],ifs:[
+ ['After eating','Get up, brush teeth or chew gum right away'],
+ ['Stressed or angry','Breathe 4 in, 6 out, then walk for 5 minutes'],
+ ['With friends who smoke','Hold a drink, step away, say "I quit"'],
+ ['In the car','Keep gum and water in the car, play music'],
+ ['Bored at night','Do 20 push-ups or text someone']]};
+let S={...DEF,ifs:DEF.ifs.map(r=>[...r])},hadLocal=false;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S={...S,...d};hadLocal=true}}catch(e){}
+let ref=null,timer=null,dirty=false;
+const setStatus=t=>{$('sync').textContent=t};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(!ref)return;dirty=true;setStatus('Saving...');clearTimeout(timer);
+ timer=setTimeout(async()=>{try{S.log=S.log.slice(-200);S.checks=S.checks.slice(-400);await ref.set(JSON.parse(JSON.stringify(S)));setStatus('Saved. Everyone sees the same numbers.')}catch(e){setStatus('Could not save. Check your internet and try again.')}dirty=false},700)};
+const dayStr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const H=3600e3,D=24*H;
+const MS=[
+ [20*60e3,'20 minutes','Heart rate and blood pressure go down.'],
+ [12*H,'12 hours','Carbon monoxide in your blood is back to normal. More oxygen reaches your body.'],
+ [2*D,'2 days','Nicotine is gone from your body. Taste and smell start to come back.'],
+ [3*D,'3 days','Breathing feels easier. Energy starts to go up.'],
+ [90*D,'2 weeks to 3 months','Blood flow and lung power get better. Exercise feels easier.'],
+ [270*D,'1 to 9 months','Less coughing and less short breath. Lungs clean themselves better.'],
+ [365*D,'1 year','Risk of heart disease is about half that of a smoker.'],
+ [5*365*D,'5 to 15 years','Stroke risk drops to the same as a non-smoker\'s.'],
+ [10*365*D,'10 years','Risk of dying from lung cancer is about half that of a smoker.'],
+ [15*365*D,'15 years','Heart disease risk is about the same as a non-smoker\'s.']];
+const fmtDur=ms=>{const d=Math.floor(ms/D);if(d>=365)return (d/365).toFixed(1)+' years';if(d>=1)return d+' day'+(d>1?'s':'');const h=Math.floor(ms/H);if(h>=1)return h+' hour'+(h>1?'s':'');return Math.max(1,Math.ceil(ms/60e3))+' min'};
+const el=()=>Math.max(0,Date.now()-new Date(S.quit).getTime());
+
+function tick(){
+ const t=el(),d=Math.floor(t/D),h=Math.floor(t%D/H),m=Math.floor(t%H/60e3),s=Math.floor(t%60e3/1e3);
+ $('days').textContent='Day '+(d+1);
+ $('hms').textContent=d+(d===1?' day ':' days ')+h+' h '+m+' min '+s+' s smoke-free';
+ const cig=Math.floor(t/D*S.perDay);
+ $('sCig').textContent=cig.toLocaleString();
+ $('sMoney').textContent=Math.floor(cig/S.perPack*S.price).toLocaleString()+' '+S.cur;
+ $('sStreak').textContent=S.checks.length;
+ let prev=0,nx=MS.find(x=>x[0]>t);
+ if(nx){const i=MS.indexOf(nx);prev=i?MS[i-1][0]:0;
+  const p=(t-prev)/(nx[0]-prev);$('arc').style.strokeDashoffset=502.65*(1-p);
+  $('nextName').textContent=nx[1];$('nextLeft').textContent=fmtDur(nx[0]-t)+' to go'}
+ else{$('arc').style.strokeDashoffset=0;$('nextName').textContent='All milestones';$('nextLeft').textContent='reached'}
+}
+function renderTL(){
+ const t=el();let prev=0;
+ $('tl').innerHTML=MS.map(([ms,lab,txt])=>{const p=Math.max(0,Math.min(1,(t-prev)/(ms-prev)));prev=ms;
+  return `<li><span class="t">${lab}</span><div><div>${txt}</div><div class="bar"><i style="width:${(p*100).toFixed(1)}%"></i></div></div><span class="${p>=1?'done':'mut small'}">${p>=1?'Done':Math.round(p*100)+'%'}</span></li>`}).join('');
+}
+const PH=[[1,2,'Days 1 to 2','Cravings start a few hours after the last cigarette.'],[3,5,'Days 3 to 5','Usually the hardest days. Cravings, bad mood, headaches and poor sleep peak.'],[6,14,'Days 6 to 14','It gets easier. Most slips happen in the first 2 weeks, so stay careful.'],[15,31,'Weeks 3 to 4','For most people, body symptoms are mostly gone.'],[32,1e9,'After 1 month','Cravings are rarer. They come from habits and places, not your body.']];
+function renderWD(){
+ const n=Math.floor(el()/D)+1;
+ $('phases').innerHTML=PH.map(([a,b,l,t])=>`<div class="phase ${n>=a&&n<=b?'now':''}"><b>${l}${n>=a&&n<=b?' (you are here)':''}</b><div class="mut small">${t}</div></div>`).join('');
+ $('wdNote').textContent=n>5?'You are past the hardest days. It keeps getting easier.':n>=3?'You are in the hardest part. It gets easier after day 5.':'The first days are hard. You can do this.';
+}
+
+function renderChecks(){
+ const today=dayStr(new Date()),done=S.checks.includes(today);
+ $('checkBtn').disabled=done;$('checkBtn').style.opacity=done?.6:1;
+ $('checkMsg').textContent=done?'Done for today. Great job.':'Tap tonight before bed.';
+ let h='';for(let i=29;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const k=dayStr(dt);h+=`<i class="${S.checks.includes(k)?'y':''} ${i===0?'t':''}" title="${k}"></i>`}
+ $('dots').innerHTML=h;
+}
+$('checkBtn').onclick=()=>{const k=dayStr(new Date());if(!S.checks.includes(k))S.checks.push(k);save();renderChecks();tick()};
+
+$('reasons').value=S.reasons;$('reasons').oninput=e=>{S.reasons=e.target.value;save()};
+
+function renderIfs(){
+ $('ifs').innerHTML=S.ifs.map((r,i)=>`<div class="ifrow"><input data-i="${i}" data-k="0" value="${esc(r[0])}" aria-label="If"><input data-i="${i}" data-k="1" value="${esc(r[1])}" aria-label="Then I will"><button class="x" data-del="${i}" aria-label="Remove">✕</button></div>`).join('')
+ +(S.ifs.length?'':'<p class="mut">No plans yet.</p>');
+}
+$('ifs').oninput=e=>{const t=e.target;if(t.dataset.i){S.ifs[t.dataset.i][t.dataset.k]=t.value;save()}};
+$('ifs').onclick=e=>{const d=e.target.dataset.del;if(d!==undefined){S.ifs.splice(+d,1);save();renderIfs()}};
+$('addIf').onclick=()=>{S.ifs.push(['If ...','Then I will ...']);save();renderIfs()};
+
+function renderLog(){
+ const L=S.log;$('logEmpty').style.display=L.length?'none':'block';$('logT').style.display=L.length?'table':'none';
+ $('logT').tBodies[0].innerHTML=L.slice().reverse().slice(0,30).map(r=>{const d=new Date(r.t);
+  return `<tr><td>${esc(d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}))}</td><td class="n">${esc(r.s)}/10</td><td>${esc(r.g)}</td><td>${r.w?'Won':'Slip'}</td></tr>`}).join('');
+ if(L.length>=2){const c={};L.forEach(r=>c[r.g]=(c[r.g]||0)+1);const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,5),mx=top[0][1];
+  $('trig').innerHTML=top.map(([k,v])=>`<div class="hbar"><span>${esc(k)}</span><div><i style="width:${v/mx*100}%"></i></div><b>${v}</b></div>`).join('')+'<p class="small">Make sure each top trigger has an if-then plan.</p>'}
+ const w=L.filter(r=>r.w).length;$('winRate').textContent=L.length?`You beat ${w} of ${L.length} cravings.`:'';
+}
+
+const SCI=[
+ ['Cravings pass','Each craving fades within about 15 to 20 minutes, often sooner. Every one you ride out makes the habit weaker.','WebMD','https://www.webmd.com/smoking-cessation/understanding-nicotine-withdrawal-symptoms'],
+ ['Smoking does not calm stress','It only fixes the stress caused by missing nicotine. People who quit end up with less anxiety and better mood.','BMJ study, 2014','https://www.bmj.com/content/348/bmj.g1151'],
+ ['Not one puff','Most slips happen in the first 2 weeks. One cigarette can wake the habit back up, so the rule is not even one.','WebMD','https://www.webmd.com/smoking-cessation/qa/what-are-the-physical-symptoms-of-nicotine-withdrawal'],
+ ['Plan for triggers','Know your triggers and have a plan ready. Exercise, deep breathing and chewing gum help with cravings.','NHS','https://www.nhs.uk/better-health/quit-smoking/staying-smoke-free/managing-nicotine-withdrawal-symptoms/'],
+ ['Help is allowed','Patches, gum or medicines from a doctor make quitting more likely. If it gets too hard, ask a doctor.','NHS','https://www.nhs.uk/better-health/quit-smoking/']];
+$('sci').innerHTML=SCI.map(([h,t,src,u])=>`<div class="card"><h3>${h}</h3><p>${t}</p><p class="small mut">${u?`<a href="${u}" target="_blank" rel="noopener">${src}</a>`:src}</p></div>`).join('');
+
+const F=[['qDate','quit'],['qDay','perDay'],['qPack','perPack'],['qPrice','price'],['qCur','cur']];
+F.forEach(([id,k])=>{$(id).value=S[k];$(id).oninput=e=>{const v=e.target.value;if(k==='quit'||k==='cur')S[k]=v;else{const n=parseFloat(v);if(!(n>0))return;S[k]=n}save();tick();renderTL();renderWD()}});
+
+$('resetBtn').onclick=()=>{$('resetBox').style.display='block'};
+$('rNo').onclick=()=>{$('resetBox').style.display='none'};
+const nowLocal=()=>{const d=new Date();return dayStr(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const renderAll=()=>{const a=document.activeElement;F.forEach(([id,k])=>{if(a!==$(id))$(id).value=S[k]});if(a!==$('reasons'))$('reasons').value=S.reasons;tick();renderTL();renderWD();renderChecks();if(!$('ifs').contains(a))renderIfs();renderLog()};
+const refresh=()=>{renderAll();save();$('resetBox').style.display='none'};
+$('rNow').onclick=()=>{S.quit=nowLocal();S.checks=[];refresh()};
+$('rAll').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S={...DEF,quit:nowLocal(),checks:[],log:[],ifs:DEF.ifs.map(r=>[...r])};refresh()};
+
+let tLeft=300,tInt=null,bInt=null,inhale=true;
+function openOv(){
+ $('ov').classList.add('on');document.body.style.overflow='hidden';tLeft=300;$('slipMsg').style.display='none';
+ const rs=S.reasons.split('\n').map(x=>x.trim()).filter(Boolean);
+ $('ovReasons').innerHTML=rs.length?'<b>Remember why:</b><ul style="margin:6px 0 0;padding-left:20px">'+rs.map(r=>`<li>${esc(r)}</li>`).join('')+'</ul>':'<b>Tip:</b> add your reasons on the main page. They will show here.';
+ const up=()=>{$('timer').textContent=Math.floor(tLeft/60)+':'+String(tLeft%60).padStart(2,'0');if(tLeft>0)tLeft--;else $('timer').textContent='Done. Check how you feel.'};
+ up();clearInterval(tInt);tInt=setInterval(up,1000);
+ const b=()=>{$('breath').style.transitionDuration=inhale?'4s':'6s';$('breath').style.transform=inhale?'scale(1)':'scale(.6)';$('bTxt').textContent=inhale?'Breathe in':'Breathe out';clearTimeout(bInt);bInt=setTimeout(()=>{inhale=!inhale;b()},inhale?4000:6000)};
+ inhale=true;b();$('closeOv').focus();
+}
+function closeOv(){$('ov').classList.remove('on');document.body.style.overflow='';clearInterval(tInt);clearTimeout(bInt);$('sosBtn').focus()}
+function logIt(w){S.log.push({t:Date.now(),s:+$('str').value,g:$('trigSel').value,w});save();renderLog()}
+$('sosBtn').onclick=openOv;$('closeOv').onclick=closeOv;
+$('str').oninput=e=>$('strV').textContent=e.target.value;
+$('passed').onclick=()=>{logIt(true);closeOv()};
+$('more').onclick=()=>{tLeft+=300};
+$('slip').onclick=()=>{logIt(false);$('slipMsg').style.display='block'};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))closeOv()});
+
+tick();renderTL();renderWD();renderChecks();renderIfs();renderLog();
+(async()=>{let db=null;
+ try{if(window.claude&&claude.use)db=await claude.use('db')}catch(e){}
+ if(!db){setStatus('');$('sync').style.display='none';return}
+ ref=db.doc('shared/state');
+ const to=setTimeout(()=>setStatus('Still loading shared data...'),10000);
+ ref.onSnapshot(snap=>{clearTimeout(to);
+  if(snap.exists){if(dirty)return;S={...DEF,...JSON.parse(JSON.stringify(snap.data()))};renderAll();setStatus('Shared: everyone sees the same numbers.')}
+  else if(!(snap.metadata&&snap.metadata.fromCache)){if(hadLocal){hadLocal=false;save()}else setStatus('Shared: no changes saved yet. Your first change saves for everyone.')}
+ },()=>{clearTimeout(to);setStatus('Could not load shared data. Try reloading.')});
+})();
+setInterval(tick,1000);setInterval(()=>{renderTL();renderWD()},60000);
+}
+</script>
+</body>
+</html>
