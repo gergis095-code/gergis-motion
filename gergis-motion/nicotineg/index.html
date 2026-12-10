@@ -192,7 +192,7 @@ input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius
    <label>Price of one pack<input type="number" id="qPrice" min="0" step="0.5"></label>
    <label>Currency<input id="qCur" maxlength="6"></label>
   </div>
-  <p class="small mut" style="margin-top:10px">Pack price starts as a sample. Change it to what you really paid. Everything saves in this browser on this device.</p>
+  <p class="small mut" style="margin-top:10px">Everything saves in this browser on this device.</p>
   <div class="row" style="margin-top:14px"><button class="ghost" id="resetBtn" style="color:#c62828;border-color:#c62828">Reset</button></div>
   <div id="resetBox" class="card" style="display:none;margin-top:12px;border-color:#c62828">
    <p style="margin-top:0"><b>What do you want to reset?</b></p>
@@ -243,8 +243,8 @@ input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='quitNic.v1';
-const DEF={quit:'2026-12-02T00:00',perDay:30,perPack:20,price:100,cur:'EGP',reasons:'',checks:[],log:[],ifs:[
+const KEY='quitNic.v2';
+const DEF={quit:'2026-12-10T11:33',perDay:30,perPack:20,price:130,cur:'EGP',reasons:'i will quit for my dad',checks:[],log:[{t:1796895367976,s:2,g:'Stress',w:true}],ifs:[
  ['After eating','Get up, brush teeth or chew gum right away'],
  ['Stressed or angry','Breathe 4 in, 6 out, then walk for 5 minutes'],
  ['With friends who smoke','Hold a drink, step away, say "I quit"'],
